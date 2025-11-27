@@ -121,6 +121,25 @@ export default function MazeGame() {
       ctx.stroke();
     }
 
+    // Draw Start and End
+    // Start
+    ctx.fillStyle = "#22c55e"; // Green 500
+    ctx.fillRect(
+      offsetX + startPos.x * cellSize + cellSize * 0.2,
+      offsetY + startPos.y * cellSize + cellSize * 0.2,
+      cellSize * 0.6,
+      cellSize * 0.6
+    );
+    
+    // End
+    ctx.fillStyle = "#ef4444"; // Red 500
+    ctx.fillRect(
+      offsetX + endPos.x * cellSize + cellSize * 0.2,
+      offsetY + endPos.y * cellSize + cellSize * 0.2,
+      cellSize * 0.6,
+      cellSize * 0.6
+    );
+
     // Draw Player Path
     if (path.length > 0) {
       ctx.strokeStyle = "#3b82f6"; // Blue 500
@@ -150,25 +169,6 @@ export default function MazeGame() {
       ctx.fill();
     }
 
-    // Draw Start and End
-    // Start
-    ctx.fillStyle = "#22c55e"; // Green 500
-    ctx.fillRect(
-      offsetX + startPos.x * cellSize + cellSize * 0.2,
-      offsetY + startPos.y * cellSize + cellSize * 0.2,
-      cellSize * 0.6,
-      cellSize * 0.6
-    );
-    
-    // End
-    ctx.fillStyle = "#ef4444"; // Red 500
-    ctx.fillRect(
-      offsetX + endPos.x * cellSize + cellSize * 0.2,
-      offsetY + endPos.y * cellSize + cellSize * 0.2,
-      cellSize * 0.6,
-      cellSize * 0.6
-    );
-
   }, [maze, path, hintPath, showHint, difficulty, useFog, gameWon, startPos, endPos]);
 
   // Input Handling
@@ -179,8 +179,11 @@ export default function MazeGame() {
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    
+    const x = (clientX - rect.left) * scaleX;
+    const y = (clientY - rect.top) * scaleY;
 
     const config = DIFFICULTIES[difficulty];
     const cols = config.cols % 2 === 0 ? config.cols + 1 : config.cols;
@@ -230,17 +233,25 @@ export default function MazeGame() {
     }
   }, [gameWon, maze, path, difficulty, endPos]);
 
-  const handleMouseDown = (e: React.MouseEvent) => handleInput(e.clientX, e.clientY, true);
-  const handleMouseMove = (e: React.MouseEvent) => handleInput(e.clientX, e.clientY, false);
-  const handleMouseUp = () => { isDragging.current = false; };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    handleInput(touch.clientX, touch.clientY, true);
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
+    (e.target as Element).setPointerCapture(e.pointerId);
+    handleInput(e.clientX, e.clientY, true);
   };
-  const handleTouchMove = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    handleInput(touch.clientX, touch.clientY, false);
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    e.preventDefault();
+    handleInput(e.clientX, e.clientY, false);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    e.preventDefault();
+    isDragging.current = false;
+    try {
+      (e.target as Element).releasePointerCapture(e.pointerId);
+    } catch (err) {
+      // Ignore errors if pointer capture was lost
+    }
   };
 
   return (
@@ -296,14 +307,12 @@ export default function MazeGame() {
           ref={canvasRef}
           width={600}
           height={600}
-          className="max-w-full max-h-[70vh] bg-black cursor-crosshair"
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleMouseUp}
+          className="max-w-full max-h-[70vh] bg-black cursor-crosshair touch-none"
+          style={{ touchAction: 'none' }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
         />
         
         {gameWon && (
@@ -323,7 +332,7 @@ export default function MazeGame() {
       </div>
 
       <p className="mt-4 text-sm text-gray-500 dark:text-gray-400 text-center">
-        Drag from the red dot (Start) to the red square (End). <br/>
+        Drag the red dot to the red square (End). <br/>
         Don't hit the walls!
       </p>
     </div>
