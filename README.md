@@ -34,3 +34,37 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Deploy with PM2
+
+To deploy this application using PM2, follow these steps:
+
+1.  **Build the project:**
+
+    ```bash
+    npm run build
+    # or
+    yarn build
+    # or
+    pnpm build
+    ```
+
+2.  **Install PM2 globally (if not already installed):**
+
+    ```bash
+    npm install -g pm2
+    ```
+
+3.  **Start the application:**
+
+    ```bash
+    pm2 start ecosystem.config.js
+    ```
+
+4.  **Useful PM2 commands:**
+
+    -   List running processes: `pm2 list`
+    -   View logs: `pm2 logs`
+    -   Stop the application: `pm2 stop game-gemini-web`
+    -   Restart the application: `pm2 restart game-gemini-web`
+    -   Delete the application: `pm2 delete game-gemini-web`
